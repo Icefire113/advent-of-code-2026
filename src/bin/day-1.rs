@@ -15,8 +15,10 @@ fn main() -> anyhow::Result<()> {
     let mut nums: Vec<(&u64, &usize)> = nums.iter().collect();
     nums.sort_by(|a, b| a.1.cmp(b.1));
     let biggest_3: &[(&u64, &usize); 3] = nums.last_chunk::<3>().unwrap();
+    let smalletst_3: &[(&u64, &usize); 3] = nums.first_chunk::<3>().unwrap();
 
     println!("{}", biggest_3.iter().map(|x| x.0).product::<u64>());
+    println!("{}", smalletst_3.iter().map(|x| x.0).product::<u64>());
 
     Ok(())
 }
