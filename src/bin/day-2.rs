@@ -1,4 +1,4 @@
-use std::{env::args, fs::read_to_string};
+use std::{cmp::Ordering, env::args, fs::read_to_string};
 
 use anyhow::Context;
 
@@ -26,6 +26,45 @@ impl Waypoint {
     }
 }
 
+impl PartialOrd for Waypoint {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Waypoint {
+    fn cmp(&self, other: &Self) -> Ordering {
+        match (self, other) {
+            (Self::Red, Self::Red) => Ordering::Equal,
+            (Self::Red, _) => Ordering::Less,
+
+            (Self::Orange, Self::Orange) => Ordering::Equal,
+            (Self::Orange, _) => Ordering::Greater,
+
+            (Self::Yellow, Self::Yellow) => Ordering::Equal,
+            (Self::Yellow, Self::Orange) => Ordering::Less,
+            (Self::Yellow, _) => Ordering::Greater,
+
+            (Self::Green, Self::Green) => Ordering::Equal,
+            (Self::Green, Self::Yellow | Self::Orange) => Ordering::Less,
+            (Self::Green, _) => Ordering::Greater,
+
+            (Self::Blue, Self::Blue) => Ordering::Equal,
+            (Self::Blue, Self::Red | Self::Violet) => Ordering::Greater,
+            (Self::Blue, _) => Ordering::Less,
+
+            (Self::Violet, Self::Violet) => Ordering::Equal,
+            (Self::Violet, Self::Red) => Ordering::Greater,
+            (Self::Violet, _) => Ordering::Less,
+        }
+    }
+}
+
+/*
+Important:
+For part 2, we need to maximize the distance between each waypoint, so by looking at the values from this,
+we can build an ordering between them that will maximize the dist, which gives us: the ordering: RVBGYO
+*/
 fn dist_between(from: &Waypoint, to: &Waypoint) -> u8 {
     match (from, to) {
         (Waypoint::Red, Waypoint::Red) => 6,
@@ -81,7 +120,17 @@ fn main() -> anyhow::Result<()> {
         dist += dist_between(&cur_wp, instr) as u64;
         cur_wp = *instr;
     }
-    println!("{}", dist);
+    println!("Dist original ord: {}", dist);
+
+    let mut new_dist: u64 = 0;
+    cur_wp = Waypoint::Red;
+    let mut new_prog = prog.clone();
+    new_prog.sort();
+    for instr in &new_prog {
+        new_dist += dist_between(&cur_wp, instr) as u64;
+        cur_wp = *instr;
+    }
+    println!("Dist reord: {}", new_dist);
 
     Ok(())
 }
