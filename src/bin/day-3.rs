@@ -10,7 +10,7 @@ fn main() -> anyhow::Result<()> {
     let n = input.len();
     let m = input[0].len();
     assert!(n == m);
-    let mut squares: usize = 0;
+    let mut squares = 0;
 
     for square_size in 1..n {
         for sq_start_x in 0..n {
@@ -29,7 +29,31 @@ fn main() -> anyhow::Result<()> {
         }
     }
 
-    println!("{}", squares);
+    println!("Normal squares: {}", squares);
+
+    let mut rotated_squares = squares;
+
+    for square_size in 2..n {
+        for sq_start_x in 0..n {
+            for sq_start_y in 0..n {
+                if sq_start_x + square_size < n && sq_start_y + square_size < n {
+                    for rot in 1..square_size {
+                        if input[sq_start_x + rot].as_bytes()[sq_start_y] == TREE
+                            && input[sq_start_x + square_size].as_bytes()[sq_start_y + rot] == TREE
+                            && input[sq_start_x + square_size - rot].as_bytes()
+                                [sq_start_y + square_size]
+                                == TREE
+                            && input[sq_start_x].as_bytes()[sq_start_y + square_size - rot] == TREE
+                        {
+                            rotated_squares += 1
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    println!("Including rotated squares: {}", rotated_squares);
 
     Ok(())
 }
